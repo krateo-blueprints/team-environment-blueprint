@@ -22,3 +22,7 @@ annotations:
   # The repository that builds this chart (PUBLISHING.md rule 6): the chart is named after what it
   # provisions, not after the repository.
   krateo.io/source-repo: https://github.com/krateo-blueprints/team-environment-blueprint
+  # The installer's retraction gate attributes a chart to its repository by this annotation only, never by `sources:`.
+  # release-oci also stamps it at release time (with the repository that runs the release); authoring it here keeps the
+  # source tree and the archive saying the same thing, and lets lint hold it.
+  org.opencontainers.image.source: https://github.com/krateo-blueprints/team-environment-blueprint
