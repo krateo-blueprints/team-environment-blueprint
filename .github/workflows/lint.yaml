@@ -58,6 +58,20 @@ jobs:
             echo "::endgroup::"
           done
 
+      # Chart attribution: the installer's retraction gate reads org.opencontainers.image.source (never `sources:`), and
+      # the index's owner resolution reads krateo.io/source-repo (PUBLISHING.md rule 6). Both must name THIS repository.
+      - name: The chart names the repository that builds it
+        run: |
+          set -euo pipefail
+          want="https://github.com/${GITHUB_REPOSITORY}"
+          for key in org.opencontainers.image.source krateo.io/source-repo; do
+            got="$(KEY="$key" yq -r '.annotations[strenv(KEY)] // ""' "$STAMPED/Chart.yaml")"
+            if [ "$got" != "$want" ]; then
+              echo "::error::Chart.yaml annotation ${key} is '${got}', expected '${want}'"; exit 1
+            fi
+          done
+          echo "annotations name ${want}"
+
       - name: The ci fixtures stay out of the package
         run: |
           set -euo pipefail
