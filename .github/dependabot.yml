@@ -1,0 +1,17 @@
+# The organisation's publishing standard (krateo-blueprints/charts PUBLISHING.md rule 9): the reusable
+# workflows are pinned by full commit SHA, and a new release of one reaches this repository as a reviewed
+# pull request from here.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # One pull request per source (PUBLISHING.md rule 9): pins to the same repository must not drift apart.
+    groups:
+      krateo-charts:
+        patterns:
+          - "krateo-blueprints/charts*"
+      krateo-platformops:
+        patterns:
+          - "krateo-platformops/.github*"

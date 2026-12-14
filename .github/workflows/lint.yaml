@@ -1,0 +1,101 @@
+name: lint
+
+# Checks the chart on every pull request and every push to main: the shared pinned-uses, lint-docs and
+# chart-defaults checks, then lint and render on every ci fixture, and the rules this blueprint is reviewed
+# against (hack/check-render.sh). The release refuses a commit with no successful run of this workflow
+# (krateo-blueprints/charts PUBLISHING.md rule 10), and a release tags a commit on main, which a pull_request
+# run never covers. The install test is its own workflow (install-test.yaml).
+on:
+  pull_request:
+    paths:
+      - "**"
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  # PUBLISHING.md rules 9 and 14: every reusable workflow and the shared chart-push action are pinned by commit
+  # SHA with a version comment, and no chart is pushed bare. The shared check refuses anything else.
+  pinned-uses:
+    permissions:
+      contents: read
+    uses: krateo-blueprints/charts/.github/workflows/pinned-uses.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
+
+  # PUBLISHING.md rule 15: values.schema.json documents no default that values.yaml does not apply.
+  chart-defaults:
+    permissions:
+      contents: read
+    uses: krateo-blueprints/charts/.github/workflows/chart-defaults.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
+    with:
+      working-directory: helm/team-environment
+
+  lint-docs:
+    uses: krateo-platformops/.github/.github/workflows/lint-docs.yaml@2be040f314ed41a61699a6af4b7cc3d401d8845a # 3.10.2
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Helm
+        uses: azure/setup-helm@v5
+
+      # Helm refuses the placeholder as a version, so every check below runs on a copy stamped the way the
+      # release stamps it (Chart.yaml and compositiondefinition.yaml).
+      - name: Stamp the CHART_VERSION placeholder
+        run: echo "STAMPED=$(hack/stamp.sh 0.0.0)" >> "$GITHUB_ENV"
+
+      # The release renders with the ci values (the chart has a required key, so it cannot render without
+      # them). Helm injects `global` at install, which no offline render sees: a closed schema must accept it.
+      - name: helm lint --strict on every fixture
+        run: |
+          set -euo pipefail
+          for f in "$STAMPED"/ci/*-values.yaml; do
+            echo "::group::$(basename "$f")"
+            helm lint --strict "$STAMPED" -f "$f" --set global.compositionId=r0123456789ab
+            echo "::endgroup::"
+          done
+
+      - name: The ci fixtures stay out of the package
+        run: |
+          set -euo pipefail
+          helm package "$STAMPED" -d dist >/dev/null
+          if tar tzf dist/team-environment-0.0.0.tgz | grep -E '/ci/|/tests/'; then
+            echo "::error::the package carries ci/ or tests/; .helmignore must keep them out"; exit 1
+          fi
+          for f in values.schema.json compositiondefinition.yaml; do
+            tar tzf dist/team-environment-0.0.0.tgz | grep -qx "team-environment/$f" || { echo "::error::the package has no $f"; exit 1; }
+          done
+
+      - name: The render keeps the rules (and the controls refuse what they must)
+        run: hack/check-render.sh "$STAMPED"
+
+  # The schema through core-provider's own CRD generator (plumbing crdgen), the path the CompositionDefinition takes.
+  # helm lint never runs it, and it refuses what helm accepts: a CRD default that does not satisfy its own field's
+  # schema (the definition then gets no CRD at all). It also drops an if/then whose `if` is not a simple condition
+  # over the same node's own properties (ConstraintDropped: admitted at admission, caught only at render). The
+  # controls come first: a check that passes everything must not pass.
+  crdgen:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: hack/crdgen-check/go.mod
+
+      - name: Controls, then the chart's schema
+        working-directory: hack/crdgen-check
+        run: |
+          set -uo pipefail
+          for t in bad-default dropped; do
+            if go run . -schema "testdata/${t}.schema.json" -kind Control >/dev/null 2>&1; then
+              echo "::error::control ${t}: the checker accepted a schema it must refuse"; exit 1
+            fi
+          done
+          echo "controls refused"
+          go run . -schema ../../helm/team-environment/values.schema.json -kind TeamEnvironment -allow allow.txt -min-rules 5

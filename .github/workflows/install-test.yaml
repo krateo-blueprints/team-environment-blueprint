@@ -1,0 +1,59 @@
+name: install-test
+
+# The real install test: a kind cluster, core-provider installed the way its documentation installs it, the
+# chart's CompositionDefinition registered, a composition created from every ci fixture, Ready, every rendered
+# object present, then deleted and nothing left (hack/install-test.sh says what it checks and how).
+#
+# This is the reference for the install test the platform's certification needs per release: it is general
+# (the expected objects are whatever the chart renders), it needs no cloud, and it can test a published chart by
+# digest instead of the local package (CHART_URL, CHART_VERSION, CHART_DIGEST).
+on:
+  pull_request:
+    paths:
+      - "helm/**"
+      - "hack/**"
+      - ".github/workflows/install-test.yaml"
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      core_provider_version:
+        description: "core-provider chart version to install. Empty: the version this workflow pins."
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  install-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Pinned: a test that follows "latest" is not reproducible. Move it deliberately, with the run that shows
+      # the new version passes.
+      CORE_PROVIDER_VERSION: ${{ inputs.core_provider_version || '2.13.175' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/setup-helm@v5
+
+      # core-provider needs Kubernetes 1.36 (a MutatingAdmissionPolicy is GA there), so the node image is 1.36 and
+      # the kind CLI is the release that publishes it (core-provider's own integration workflow records why).
+      - name: Create the kind cluster
+        uses: helm/kind-action@ef37e7f390d99f746eb8b610417061a60e82a6cc # v1.14.0
+        with:
+          version: v0.33.0
+          node_image: kindest/node:v1.36.4
+          cluster_name: team-env-ci
+
+      - name: Install test
+        run: hack/install-test.sh
+
+      - name: Diagnostics
+        if: ${{ failure() }}
+        run: |
+          kubectl get compositiondefinition -A -o yaml || true
+          kubectl get events -A --sort-by=.lastTimestamp | tail -60 || true
+          kubectl get pods -A || true
+          kubectl -n krateo-system logs deploy/core-provider --tail=200 || true

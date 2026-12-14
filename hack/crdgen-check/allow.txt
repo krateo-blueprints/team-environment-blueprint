@@ -1,0 +1,2 @@
+# Failing-warning paths that are accepted, one per line: <path>|<reason>. A line without a reason is refused.
+# None today. Any warning of kind ConstraintDropped, StructureLoosened, AcceptanceNarrowed, DefaultDropped or DefaultContradictsSchema fails unless listed here.

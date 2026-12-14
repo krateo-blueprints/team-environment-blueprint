@@ -1,0 +1,21 @@
+# A Team environment for the payments team. The apiVersion follows the chart version: v0-1-0 is 0.1.0.
+apiVersion: composition.krateo.io/v0-1-0
+kind: TeamEnvironment
+metadata:
+  name: payments
+  namespace: team-requests
+spec:
+  namespace: payments-dev
+  podSecurity: baseline
+  groups:
+    admins: [payments-leads]
+    editors: [payments-devs]
+    viewers: [payments-support]
+  quota:
+    pods: 10
+    requestsCpu: "2"
+    requestsMemory: 4Gi
+    limitsCpu: "4"
+    limitsMemory: 8Gi
+  networkPolicy:
+    ingressFromNamespaces: [gateway-system]

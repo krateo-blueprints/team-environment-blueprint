@@ -1,0 +1,1 @@
+{"type":"object","properties":{"a":{"type":"object","properties":{"mode":{"type":"string"}}},"b":{"type":"object","properties":{"x":{"type":"string"}},"if":{"properties":{"a":{"properties":{"mode":{"const":"on"}}}}},"then":{"required":["x"]}}}}

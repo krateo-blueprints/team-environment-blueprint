@@ -1,0 +1,227 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Team environment values",
+  "description": "A team environment: one namespace in a cluster you already own, with a quota, a limit range, namespaced access for the groups you name and a default-deny network policy. Its quota subdivides what the cluster already allows and never raises it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "namespace"
+  ],
+  "properties": {
+    "global": {
+      "type": "object",
+      "description": "Injected by Krateo at install. Not set by hand."
+    },
+    "namespace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63,
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+      "title": "Namespace",
+      "description": "Name of the namespace to create for the team. It must not exist yet: an existing namespace is refused, never adopted. Names the platform reserves for itself are refused: names that start with kube-, krateo-system and default, and the namespaces the platform creates for its own tenancy model.",
+      "x-kubernetes-validations": [
+        {
+          "rule": "!self.startsWith('kube-') && !self.startsWith('tenant-') && self != 'krateo-system' && self != 'default'",
+          "message": "This namespace name is reserved by the platform and cannot be used for a team environment."
+        },
+        {
+          "rule": "self == oldSelf",
+          "message": "The namespace of a team environment cannot be renamed. Delete it and create another."
+        }
+      ]
+    },
+    "podSecurity": {
+      "type": "string",
+      "enum": [
+        "privileged",
+        "baseline",
+        "restricted"
+      ],
+      "default": "baseline",
+      "title": "Pod security level",
+      "description": "Pod Security Admission level enforced in the namespace. baseline refuses the known privilege escalations; restricted also requires non-root containers and dropped capabilities."
+    },
+    "groups": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Who can do what",
+      "description": "Groups, as your identity provider names them (the group claim the cluster sees), that get access to this namespace only. Each level is a namespaced Role and RoleBinding, never a ClusterRole. An empty list creates nothing for that level.",
+      "properties": {
+        "admins": {
+          "type": "array",
+          "default": [],
+          "maxItems": 50,
+          "description": "Can manage everything in the namespace, including its Roles and RoleBindings and its access to the namespace's secrets, but can only read the quota, the limit range and the network policies: they cannot lift the limits that were set for the team.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "x-kubernetes-validations": [
+              {
+                "rule": "!self.startsWith('system:')",
+                "message": "Groups named system: are reserved by the cluster and are refused."
+              }
+            ]
+          }
+        },
+        "editors": {
+          "type": "array",
+          "default": [],
+          "maxItems": 50,
+          "description": "Can create and change the workloads, services, config, secrets and storage of the namespace, and open a shell in its pods. They cannot change access, quota or network policy.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "x-kubernetes-validations": [
+              {
+                "rule": "!self.startsWith('system:')",
+                "message": "Groups named system: are reserved by the cluster and are refused."
+              }
+            ]
+          }
+        },
+        "viewers": {
+          "type": "array",
+          "default": [],
+          "maxItems": 50,
+          "description": "Can read the namespace's workloads, services, config, storage, events and logs. They cannot read secrets.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "x-kubernetes-validations": [
+              {
+                "rule": "!self.startsWith('system:')",
+                "message": "Groups named system: are reserved by the cluster and are refused."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Resource quota",
+      "description": "One ResourceQuota, for this namespace only. A quota applies only to its own namespace: this one is not drawn from, and not bounded by, a quota in any other namespace. It subdivides resources only where something already bounds everything the cluster can run (inside a child platform, the host namespace's quota; on a cluster whose owner holds the limits). Do not rely on it to keep a user inside a limit that is a quota in that user's own namespace: a namespace created here is outside that quota.",
+      "properties": {
+        "pods": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "default": 20,
+          "description": "Maximum number of pods."
+        },
+        "requestsCpu": {
+          "type": "string",
+          "pattern": "^([0-9]+(\\.[0-9]+)?|[0-9]+m)$",
+          "default": "4",
+          "description": "Total CPU requests of all pods, in cores or millicores (4, 500m)."
+        },
+        "requestsMemory": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?(Ki|Mi|Gi|Ti|Pi|Ei|k|M|G|T|P|E)?$",
+          "default": "8Gi",
+          "description": "Total memory requests of all pods (512Mi, 8Gi)."
+        },
+        "limitsCpu": {
+          "type": "string",
+          "pattern": "^([0-9]+(\\.[0-9]+)?|[0-9]+m)$",
+          "default": "8",
+          "description": "Total CPU limits of all pods."
+        },
+        "limitsMemory": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?(Ki|Mi|Gi|Ti|Pi|Ei|k|M|G|T|P|E)?$",
+          "default": "16Gi",
+          "description": "Total memory limits of all pods."
+        },
+        "persistentVolumeClaims": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "default": 10,
+          "description": "Maximum number of PersistentVolumeClaims."
+        },
+        "services": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "default": 10,
+          "description": "Maximum number of Services."
+        }
+      }
+    },
+    "limitRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Container defaults",
+      "description": "What a container gets when it declares no request or limit. Without these a quota on requests and limits would refuse every pod that declares nothing.",
+      "properties": {
+        "defaultRequestCpu": {
+          "type": "string",
+          "pattern": "^([0-9]+(\\.[0-9]+)?|[0-9]+m)$",
+          "default": "100m",
+          "description": "CPU request given to a container that sets none."
+        },
+        "defaultRequestMemory": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?(Ki|Mi|Gi|Ti|Pi|Ei|k|M|G|T|P|E)?$",
+          "default": "128Mi",
+          "description": "Memory request given to a container that sets none."
+        },
+        "defaultLimitCpu": {
+          "type": "string",
+          "pattern": "^([0-9]+(\\.[0-9]+)?|[0-9]+m)$",
+          "default": "500m",
+          "description": "CPU limit given to a container that sets none."
+        },
+        "defaultLimitMemory": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?(Ki|Mi|Gi|Ti|Pi|Ei|k|M|G|T|P|E)?$",
+          "default": "512Mi",
+          "description": "Memory limit given to a container that sets none."
+        }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Network policy",
+      "description": "The namespace denies all ingress and egress, then allows only what is switched on here. Egress to anything else, the internet included, stays denied.",
+      "properties": {
+        "allowSameNamespace": {
+          "type": "boolean",
+          "default": true,
+          "description": "Pods of the namespace can talk to each other (ingress and egress)."
+        },
+        "allowDnsEgress": {
+          "type": "boolean",
+          "default": true,
+          "description": "Pods can resolve names: egress on port 53 (UDP and TCP) to the pods labelled k8s-app=kube-dns in the DNS namespace."
+        },
+        "dnsNamespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 63,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+          "default": "kube-system",
+          "description": "Namespace of the cluster DNS (kube-system for CoreDNS and kube-dns)."
+        },
+        "ingressFromNamespaces": {
+          "type": "array",
+          "default": [],
+          "maxItems": 20,
+          "description": "Namespaces whose pods may send traffic into this one, for example the namespace of your ingress or gateway. Matched by the namespace's name. Empty: nothing outside the namespace can reach it.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 63,
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+          }
+        }
+      }
+    }
+  }
+}

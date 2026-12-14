@@ -1,0 +1,25 @@
+# Every input set: groups at the three levels, a named gateway namespace, a tighter quota.
+namespace: team-env-full
+podSecurity: restricted
+groups:
+  admins: [team-env-ci-admins]
+  editors: [team-env-ci-editors]
+  viewers: [team-env-ci-viewers]
+quota:
+  pods: 5
+  requestsCpu: "1"
+  requestsMemory: 1Gi
+  limitsCpu: "2"
+  limitsMemory: 2Gi
+  persistentVolumeClaims: 2
+  services: 3
+limitRange:
+  defaultRequestCpu: 50m
+  defaultRequestMemory: 64Mi
+  defaultLimitCpu: 200m
+  defaultLimitMemory: 256Mi
+networkPolicy:
+  allowSameNamespace: true
+  allowDnsEgress: true
+  dnsNamespace: kube-system
+  ingressFromNamespaces: [gateway-system]
