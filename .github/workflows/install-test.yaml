@@ -41,7 +41,7 @@ jobs:
       # core-provider needs Kubernetes 1.36 (a MutatingAdmissionPolicy is GA there), so the node image is 1.36 and
       # the kind CLI is the release that publishes it (core-provider's own integration workflow records why).
       - name: Create the kind cluster
-        uses: helm/kind-action@ef37e7f390d99f746eb8b610417061a60e82a6cc # v1.14.0
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with:
           version: v0.33.0
           node_image: kindest/node:v1.36.4
