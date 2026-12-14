@@ -1,0 +1,21 @@
+# RETRACTED VERSIONS OF THIS REPOSITORY'S CHART. AN EMPTY LIST DECLARES THE CHANNEL.
+#
+# `retracted: []` claims that this repository has a retraction channel and that nothing is listed in it. A
+# pinning consumer (the installer's pin gate) fetches this file from the root of the default branch and refuses
+# a pin on any version listed here. An absent file means "no information", which a consumer cannot tell from
+# "nothing retracted", so the file exists on purpose. It records only that nothing is declared here now.
+#
+# SCOPE. This repository publishes one chart, `team-environment`, built from `helm/team-environment/` and pushed to
+# `oci://ghcr.io/krateo-blueprints/charts` on the `blueprints` channel. An entry can only concern that chart.
+#
+# THE ENTRY SCHEMA, for whoever adds the first entry. Each entry carries:
+#
+#   - version: X              # EITHER a single version ...
+#     versions: [X, Y, Z]     # ... OR an explicit list; never both, and neither may be empty
+#     charts: [team-environment]
+#     use: W                  # the version to pin instead
+#     reason: >-              # what was measured, on which version and how; then, separately, what is only believed
+#
+# A range is written as the explicit list of its versions, never as bounds. A version is not listed merely
+# because a better one superseded it: this list is for versions that must not be pinned, not for old ones.
+retracted: []

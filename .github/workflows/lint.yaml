@@ -71,3 +71,31 @@ jobs:
 
       - name: The render keeps the rules (and the controls refuse what they must)
         run: hack/check-render.sh "$STAMPED"
+
+  # The schema through core-provider's own CRD generator (plumbing crdgen), the path the CompositionDefinition takes.
+  # helm lint never runs it, and it refuses what helm accepts: a CRD default that does not satisfy its own field's
+  # schema (the definition then gets no CRD at all). It also drops an if/then whose `if` is not a simple condition
+  # over the same node's own properties (ConstraintDropped: admitted at admission, caught only at render). The
+  # controls come first: a check that passes everything must not pass.
+  crdgen:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: hack/crdgen-check/go.mod
+
+      - name: Controls, then the chart's schema
+        working-directory: hack/crdgen-check
+        run: |
+          set -uo pipefail
+          for t in bad-default dropped; do
+            if go run . -schema "testdata/${t}.schema.json" -kind Control >/dev/null 2>&1; then
+              echo "::error::control ${t}: the checker accepted a schema it must refuse"; exit 1
+            fi
+          done
+          echo "controls refused"
+          go run . -schema ../../helm/team-environment/values.schema.json -kind TeamEnvironment -allow allow.txt

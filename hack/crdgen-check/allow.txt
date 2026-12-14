@@ -1,0 +1,2 @@
+# ConstraintDropped paths that are accepted, one per line: <path>|<reason>. A line without a reason is refused.
+# None today: the schema has no if/then, not, or dependentRequired.

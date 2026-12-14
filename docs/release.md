@@ -44,3 +44,12 @@ keeps the fixtures out, and `lint` fails if they get in.
 Nothing in the script names this chart's kinds. To test a chart that is already published, set `CHART_URL` and
 `CHART_VERSION` (and `CHART_DIGEST` for an `oci://` chart): core-provider then pulls that artifact, which is the
 shape a per-release test of an exact digest takes.
+
+## The CRD generation check
+
+`lint` also runs `hack/crdgen-check` (Go 1.26, plumbing crdgen v1.134.0), which puts `values.schema.json` through
+core-provider's own CRD generator. It fails on a generation error (for example a CRD default that does not satisfy
+its own field's schema, which would leave the CompositionDefinition with no CRD) and on any `ConstraintDropped` not
+listed, with a reason, in `hack/crdgen-check/allow.txt`. Two schemas in `testdata/` must be refused first, so a checker
+that accepts everything cannot pass. This chart's CompositionDefinition has no `spec.apiRef`; a blueprint that adds one
+must ship its RESTAction beside the CompositionDefinition, never inside the chart.
