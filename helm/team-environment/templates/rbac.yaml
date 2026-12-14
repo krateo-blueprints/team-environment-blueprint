@@ -1,0 +1,93 @@
+{{- $ns := include "team-environment.namespace" . }}
+{{- $g := .Values.groups }}
+{{- if $g.admins }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: team-environment-admin
+  namespace: {{ $ns }}
+  labels:
+    {{- include "team-environment.labels" . | nindent 4 }}
+rules:
+  {{- include "team-environment.rules.manage" . | nindent 2 }}
+  # An admin also owns the namespace's service accounts and its Roles and RoleBindings. Kubernetes still
+  # refuses a Role that grants more than the admin holds.
+  - apiGroups: [""]
+    resources: [serviceaccounts]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [roles, rolebindings]
+    verbs: [get, list, watch, create, update, patch, delete]
+  {{- include "team-environment.rules.limits-read" . | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: team-environment-admin
+  namespace: {{ $ns }}
+  labels:
+    {{- include "team-environment.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: team-environment-admin
+subjects:
+  {{- include "team-environment.subjects" $g.admins | nindent 2 }}
+---
+{{- end }}
+{{- if $g.editors }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: team-environment-editor
+  namespace: {{ $ns }}
+  labels:
+    {{- include "team-environment.labels" . | nindent 4 }}
+rules:
+  {{- include "team-environment.rules.manage" . | nindent 2 }}
+  - apiGroups: [""]
+    resources: [serviceaccounts]
+    verbs: [get, list, watch]
+  {{- include "team-environment.rules.limits-read" . | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: team-environment-editor
+  namespace: {{ $ns }}
+  labels:
+    {{- include "team-environment.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: team-environment-editor
+subjects:
+  {{- include "team-environment.subjects" $g.editors | nindent 2 }}
+---
+{{- end }}
+{{- if $g.viewers }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: team-environment-viewer
+  namespace: {{ $ns }}
+  labels:
+    {{- include "team-environment.labels" . | nindent 4 }}
+rules:
+  {{- include "team-environment.rules.read" . | nindent 2 }}
+  {{- include "team-environment.rules.limits-read" . | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: team-environment-viewer
+  namespace: {{ $ns }}
+  labels:
+    {{- include "team-environment.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: team-environment-viewer
+subjects:
+  {{- include "team-environment.subjects" $g.viewers | nindent 2 }}
+{{- end }}

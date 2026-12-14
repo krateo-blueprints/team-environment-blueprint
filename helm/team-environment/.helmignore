@@ -1,0 +1,7 @@
+.git/
+.DS_Store
+*.swp
+*.bak
+# Test fixtures: the lint and the CI install test render with these, the package does not carry them.
+ci/
+tests/

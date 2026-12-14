@@ -1,0 +1,6 @@
+*.tgz
+.DS_Store
+/tmp/
+*.log
+kubeconfig
+.claude/

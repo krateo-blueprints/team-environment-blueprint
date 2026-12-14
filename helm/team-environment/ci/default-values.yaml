@@ -1,0 +1,2 @@
+# The smallest valid install: the namespace only. Quota, limit range and network policy take their defaults.
+namespace: team-env-ci

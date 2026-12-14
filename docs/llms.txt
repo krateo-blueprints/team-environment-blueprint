@@ -1,0 +1,17 @@
+# team-environment-blueprint
+
+Krateo blueprint: a Team environment inside a cluster you own. One namespace, a ResourceQuota and LimitRange,
+namespaced Roles and RoleBindings for admin, editor and viewer groups, and a default-deny NetworkPolicy with
+explicit allows. Chart team-environment, kind TeamEnvironment, channel blueprints, maturity alpha.
+
+- README.md: what it is, the rules it keeps, install, values
+- docs/index.md: summary
+- docs/overview.md: objects rendered, namespace ownership, how each rule is met
+- docs/usage.md: install, check, delete
+- docs/configuration.md: every value and limit
+- docs/api.md: the generated kind
+- docs/examples.md: examples
+- docs/release.md: release and the install test
+- docs/log.md: changes
+- helm/team-environment/values.schema.json: the closed schema
+- hack/install-test.sh: the install test

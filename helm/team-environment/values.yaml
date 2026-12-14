@@ -1,0 +1,38 @@
+# `namespace` has no default on purpose: the name of the environment is the one thing the person must choose.
+# Everything below is applied by helm and, from core-provider, by the generated CRD alike, and the
+# schema documents exactly these values and no others (PUBLISHING.md rule 15).
+
+# Namespace Pod Security Admission level, enforced.
+podSecurity: baseline
+
+# Groups, as the cluster's identity provider names them. Each list gets one namespaced Role and one
+# RoleBinding; an empty list creates neither.
+groups:
+  admins: []
+  editors: []
+  viewers: []
+
+# One ResourceQuota for the whole namespace. It subdivides what the cluster already allows; it never raises it.
+quota:
+  pods: 20
+  requestsCpu: "4"
+  requestsMemory: 8Gi
+  limitsCpu: "8"
+  limitsMemory: 16Gi
+  persistentVolumeClaims: 10
+  services: 10
+
+# One LimitRange of type Container: what a container gets when it names no request or limit, so a quota on
+# requests and limits never refuses a pod only because it declared nothing.
+limitRange:
+  defaultRequestCpu: 100m
+  defaultRequestMemory: 128Mi
+  defaultLimitCpu: 500m
+  defaultLimitMemory: 512Mi
+
+# Default deny for ingress and egress, then these explicit allows.
+networkPolicy:
+  allowSameNamespace: true
+  allowDnsEgress: true
+  dnsNamespace: kube-system
+  ingressFromNamespaces: []
