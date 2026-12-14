@@ -104,7 +104,7 @@
       "type": "object",
       "additionalProperties": false,
       "title": "Resource quota",
-      "description": "One ResourceQuota for the namespace. It subdivides and never extends: where the cluster already holds a quota for the team that owns this environment, for example a quota synced into the team's own namespaces by a policy engine, this quota is a separate, additional ceiling that can only be tighter in effect, and cannot raise the other one. Size the environments of one team so that together they fit inside what the team was granted: the chart cannot check the sum.",
+      "description": "One ResourceQuota, for this namespace only. A quota applies only to its own namespace: this one is not drawn from, and not bounded by, a quota in any other namespace. It subdivides resources only where something already bounds everything the cluster can run (inside a child platform, the host namespace's quota; on a cluster whose owner holds the limits). Do not rely on it to keep a user inside a limit that is a quota in that user's own namespace: a namespace created here is outside that quota.",
       "properties": {
         "pods": {
           "type": "integer",

@@ -12,6 +12,13 @@ timestamp: 2026-12-14T00:00:00+00:00
 ---
 # Usage
 
+## Where to offer it
+
+Offer it where something already bounds the whole cluster: inside a child platform (the host namespace's quota bounds
+everything the child runs) or on a cluster whose owner holds the limits. Do not offer it to users whose limit is a
+quota in their own namespace: a namespace created here is outside that quota. On such a platform, register it for
+administrators only.
+
 ## Requirements
 
 - A cluster you already own, and the Krateo core-provider on it (Kubernetes 1.36 or later, which core-provider needs).
@@ -41,7 +48,8 @@ kubectl auth can-i update resourcequotas -n <namespace> --as dev --as-group <adm
 
 - It does not give the internet to the pods. Egress is denied except the namespace itself and DNS; add what a
   team needs (a registry mirror, an API) with its own NetworkPolicy, which a cluster admin writes.
-- It does not check the sum of a team's quotas against what the team was granted.
+- It does not extend or draw on any other quota. The ResourceQuota covers this namespace only, so it is not a
+  share of a quota held elsewhere, and it does not check the sum of a team's environments against anything.
 - It does not rename: the namespace of an environment cannot change. Delete it and create another.
 
 ## Delete

@@ -22,18 +22,19 @@ Deleting the environment deletes the namespace, and everything the team put in i
 |---|---|
 | Nothing is created or edited in `krateo-system` or in the platform's own tenancy namespaces | the namespace name is chosen by you and refused at admission, at render and in CI if it is `krateo-system`, `default`, `kube-*` or starts with the platform's tenancy prefix; every object is in the one namespace the chart creates; `hack/check-render.sh` fails the build otherwise |
 | No ClusterRole and no ClusterRoleBinding | three small namespaced Roles, duplicated on purpose, and RoleBindings to those Roles only; no rule uses a wildcard, `escalate`, `bind` or `impersonate` |
-| The quota subdivides and never extends | see [below](#the-quota-subdivides-it-never-extends) |
+| The quota subdivides and never extends | one ceiling for this namespace; it subdivides only where something already bounds the whole cluster; see [below](#the-quota-subdivides-it-never-extends) |
 | The wording is "Team environment" | the check above fails the build if the reserved word appears in the chart's name, titles, descriptions or render |
 
 ### The quota subdivides, it never extends
 
-The ResourceQuota in this namespace is one more ceiling. Kubernetes admits a pod only if it fits under **every**
-quota that applies to its namespace, so this quota can lower what the team may use here and can never raise
-anything. Where the cluster already holds a quota for the team (for example one a policy engine such as Kyverno
-syncs into namespaces), that quota keeps applying and this one sits beside it: the lower of the two wins. A quota
-that lives in another namespace and covers the team across namespaces does not see this namespace's usage unless
-its controller counts it, so size the environments of one team so that, together, they fit inside what the team
-was granted. The chart cannot check that sum.
+The ResourceQuota in this namespace is one ceiling for **this namespace only**. A quota applies only to its own
+namespace: it is not drawn from, and not bounded by, a quota in any other namespace, and nothing here syncs one in.
+So the quota subdivides what is already bounded, and never extends it, **only where something already bounds
+everything the cluster can run**: inside a child platform, where the quota of the host namespace bounds all that the
+child runs, or on a cluster whose owner holds the limits. A new namespace made for a user whose limit is a quota in
+that user's own namespace is outside that limit, so this blueprint must not be offered to such users: on a
+platform that bounds users by a quota in their own namespace, register it only for administrators, or do not
+register it there. The chart cannot check this: it does not know who asks or where it runs.
 
 ## Install
 

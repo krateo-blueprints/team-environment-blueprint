@@ -52,7 +52,8 @@ core-provider also writes one namespaced Role and RoleBinding into the new names
    as template text, not as an object), and every RoleBinding names a Role of the same namespace and binds Groups.
    The admin level can manage Roles and RoleBindings in the namespace; Kubernetes' escalation check still refuses a
    Role that grants more than the admin holds.
-3. **The quota subdivides, it never extends.** See the README. No level can change the quota, the limit range or
+3. **The quota subdivides, it never extends** where something already bounds the whole cluster (a child platform's
+   host quota, or a cluster owner's limits). It is one ceiling for this namespace and draws on no other quota. See the README. No level can change the quota, the limit range or
    a network policy: all three can read them, and none can write them.
 4. **The wording.** "Team environment", everywhere a person reads it.
 

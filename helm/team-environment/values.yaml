@@ -12,7 +12,8 @@ groups:
   editors: []
   viewers: []
 
-# One ResourceQuota for the whole namespace. It subdivides what the cluster already allows; it never raises it.
+# One ResourceQuota, for this namespace only. It draws on no other quota and extends none; it subdivides only where
+# something already bounds the whole cluster (see the README).
 quota:
   pods: 20
   requestsCpu: "4"
