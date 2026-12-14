@@ -98,4 +98,4 @@ jobs:
             fi
           done
           echo "controls refused"
-          go run . -schema ../../helm/team-environment/values.schema.json -kind TeamEnvironment -allow allow.txt
+          go run . -schema ../../helm/team-environment/values.schema.json -kind TeamEnvironment -allow allow.txt -min-rules 5

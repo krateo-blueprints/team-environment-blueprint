@@ -56,6 +56,10 @@ spec:
 
 The one required value is the name of the namespace. See [docs/usage.md](docs/usage.md).
 
+Who can see the blueprint in the portal is not decided by this chart: whoever registers its CompositionDefinition
+(the installer, or an admin applying the file the chart ships) must also grant the reader groups `list` on
+`compositiondefinitions.core.krateo.io` in the definition's namespace.
+
 ## Configure
 
 | value | default | what it is |

@@ -49,7 +49,8 @@ shape a per-release test of an exact digest takes.
 
 `lint` also runs `hack/crdgen-check` (Go 1.26, plumbing crdgen v1.134.0), which puts `values.schema.json` through
 core-provider's own CRD generator. It fails on a generation error (for example a CRD default that does not satisfy
-its own field's schema, which would leave the CompositionDefinition with no CRD) and on any `ConstraintDropped` not
-listed, with a reason, in `hack/crdgen-check/allow.txt`. Two schemas in `testdata/` must be refused first, so a checker
-that accepts everything cannot pass. This chart's CompositionDefinition has no `spec.apiRef`; a blueprint that adds one
+its own field's schema, which would leave the CompositionDefinition with no CRD) and on any `ConstraintDropped`, `StructureLoosened`, `AcceptanceNarrowed`, `DefaultDropped` or
+`DefaultContradictsSchema` not listed, with a reason, in `hack/crdgen-check/allow.txt`. Two schemas in `testdata/` must be refused first, so a checker
+that accepts everything cannot pass. It also requires the CEL rules of the schema (5 today: the reserved names, the
+immutable namespace, and the `system:` groups) to be present in the generated CRD. This chart's CompositionDefinition has no `spec.apiRef`; a blueprint that adds one
 must ship its RESTAction beside the CompositionDefinition, never inside the chart.
