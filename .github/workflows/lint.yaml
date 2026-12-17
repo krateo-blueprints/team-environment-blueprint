@@ -90,7 +90,7 @@ jobs:
       - name: helm unittest
         run: |
           set -euo pipefail
-          helm plugin install https://github.com/helm-unittest/helm-unittest --version v1.2.1
+          helm plugin install https://github.com/helm-unittest/helm-unittest --version v1.2.1 --verify=false
           helm unittest "$STAMPED"
 
   # The schema through core-provider's own CRD generator (plumbing crdgen), the path the CompositionDefinition takes.
