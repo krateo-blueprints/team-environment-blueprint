@@ -19,7 +19,7 @@ default is the same in `values.yaml` and in the schema (the organisation's publi
 |---|---|---|---|
 | `namespace` | string | none | DNS label, at most 63 characters; immutable once set |
 | `podSecurity` | string | `baseline` | `privileged`, `baseline`, `restricted` |
-| `groups.admins`, `.editors`, `.viewers` | list of strings | `[]` | at most 50 each; none may start with `system:` |
+| `groups.admins`, `.editors`, `.viewers` | list of strings | `[]` | at most 50 each, up to 253 characters; none may start with `system:`. A group is a string exactly as the token carries it, a bare name or a full path (`/acme/dev`); it is a subject only and never part of an object name |
 | `quota.pods` | integer | `20` | 0 to 100000 |
 | `quota.requestsCpu`, `.limitsCpu` | quantity | `4`, `8` | cores or millicores: `4`, `500m` |
 | `quota.requestsMemory`, `.limitsMemory` | quantity | `8Gi`, `16Gi` | `512Mi`, `8Gi`, `1G` |

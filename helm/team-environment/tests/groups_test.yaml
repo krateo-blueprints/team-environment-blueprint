@@ -1,0 +1,53 @@
+# Groups are subjects, never names. A group string may be a full path ("/acme/dev"); "/" is illegal in an object name, so
+# no object may be named from a group: every Role and RoleBinding keeps its fixed name, and the subject is the group string
+# exactly as given.
+suite: groups as subjects
+templates:
+  - templates/rbac.yaml
+set:
+  namespace: team-env-test
+tests:
+  - it: binds bare group names as given, with the fixed object names
+    set:
+      groups:
+        admins: [admins]
+        editors: [editors]
+        viewers: [viewers]
+    asserts:
+      - equal: {path: metadata.name, value: team-environment-admin}
+        documentIndex: 0
+      - equal: {path: metadata.name, value: team-environment-admin}
+        documentIndex: 1
+      - equal: {path: 'subjects[0].name', value: admins}
+        documentIndex: 1
+      - equal: {path: 'subjects[0].name', value: editors}
+        documentIndex: 3
+      - equal: {path: 'subjects[0].name', value: viewers}
+        documentIndex: 5
+
+  - it: binds full-path groups as given, and no object name carries a "/"
+    set:
+      groups:
+        admins: [/acme/dev-admins]
+        editors: [/acme/dev, "/acme/platform/engineering/infrastructure/operations/europe-west/dev-1"]
+        viewers: [/acme/dev/viewers]
+    asserts:
+      - equal: {path: 'subjects[0].name', value: /acme/dev-admins}
+        documentIndex: 1
+      - equal: {path: 'subjects[0].name', value: /acme/dev}
+        documentIndex: 3
+      - equal: {path: 'subjects[1].name', value: "/acme/platform/engineering/infrastructure/operations/europe-west/dev-1"}
+        documentIndex: 3
+      - equal: {path: 'subjects[0].name', value: /acme/dev/viewers}
+        documentIndex: 5
+      - matchRegex: {path: metadata.name, pattern: '^team-environment-(admin|editor|viewer)$'}
+      - equal: {path: roleRef.name, value: team-environment-editor}
+        documentIndex: 3
+
+  - it: still refuses a group the cluster reserves,
+    set:
+      groups:
+        viewers: ["system:masters"]
+    asserts:
+      - failedTemplate:
+          errorPattern: 'is reserved by the cluster'
