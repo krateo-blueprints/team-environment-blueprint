@@ -1,0 +1,7 @@
+# Groups as full paths, the way a token carries them when the identity provider's groups claim has the path on: nested,
+# with "/" in the string. A group is a subject of the binding, never part of an object name.
+namespace: team-env-fullpath
+groups:
+  admins: [/acme/dev-admins]
+  editors: [/acme/dev, /acme/platform/engineering/infrastructure/operations/europe-west/dev-1]
+  viewers: [/acme/dev/viewers]
