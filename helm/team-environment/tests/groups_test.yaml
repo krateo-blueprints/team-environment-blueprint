@@ -51,3 +51,15 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: 'is reserved by the cluster'
+
+  - it: binds the bare and the full-path form side by side, one subject per entry
+    set:
+      groups:
+        admins: [admins, /admins]
+    asserts:
+      - lengthEqual: {path: subjects, count: 2}
+        documentIndex: 1
+      - equal: {path: 'subjects[0].name', value: admins}
+        documentIndex: 1
+      - equal: {path: 'subjects[1].name', value: /admins}
+        documentIndex: 1
