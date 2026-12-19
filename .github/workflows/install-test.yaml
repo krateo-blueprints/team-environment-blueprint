@@ -38,13 +38,13 @@ jobs:
 
       - uses: azure/setup-helm@v5
 
-      # core-provider needs Kubernetes 1.36 (a MutatingAdmissionPolicy is GA there), so the node image is 1.36 and
+      # core-provider needs Kubernetes 1.36 or later (a MutatingAdmissionPolicy is GA there), so the node image is 1.37 and
       # the kind CLI is the release that publishes it (core-provider's own integration workflow records why).
       - name: Create the kind cluster
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with:
           version: v0.33.0
-          node_image: kindest/node:v1.36.4
+          node_image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
           cluster_name: team-env-ci
 
       - name: Install test

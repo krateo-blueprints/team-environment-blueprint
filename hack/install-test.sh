@@ -96,7 +96,7 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: public.ecr.aws/nginx/nginx:stable-alpine
+          image: public.ecr.aws/nginx/nginx:1.30.9-alpine@sha256:4707e485f8eeab13417ab3204bd04dcfd4e512bfec1ef2d61d60a51ec66f705b
           ports: [{containerPort: 8443}]
           volumeMounts:
             - {name: conf, mountPath: /etc/nginx/conf.d}
