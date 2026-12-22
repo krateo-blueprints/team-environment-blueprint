@@ -26,6 +26,7 @@ for new, old in [
     assert new in s; s = s.replace(new, old)
 open(p, "w").write(s)
 PY
-render "$OLD" --set "namespace=$NS" | grep -q "$NS" && render "$OLD" --set "namespace=ok-team" --set-json "groups.admins=[\"$GRP\"]" | grep -q "$GRP" \
+o1="$(render "$OLD" --set "namespace=$NS")"; o2="$(render "$OLD" --set "namespace=ok-team" --set-json "groups.admins=[\"$GRP\"]")"
+echo "$o1" | grep -q "$NS" && echo "$o2" | grep -q "$GRP" \
   && echo "PASS  control: the previous texts print both planted values" || { echo "FAIL  control: the previous texts did not print the planted values"; FAILS=$((FAILS+1)); }
 exit $FAILS
