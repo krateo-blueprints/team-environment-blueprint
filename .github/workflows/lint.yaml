@@ -86,19 +86,6 @@ jobs:
       - name: The render keeps the rules (and the controls refuse what they must)
         run: hack/check-render.sh "$STAMPED"
 
-      # TEMPORARY (removed in the next commit): with `services` empty, the render is byte-identical to main's.
-      - name: Byte identity with main for every fixture that sets no services
-        run: |
-          set -euo pipefail
-          git fetch --depth=1 origin main
-          git worktree add ../base FETCH_HEAD
-          base="$(cd ../base && hack/stamp.sh 0.0.0)"
-          for f in default full fullpath; do
-            helm template t "$base" -f "$base/ci/${f}-values.yaml" --set global.compositionId=r0123456789ab > "/tmp/base-${f}.yaml"
-            helm template t "$STAMPED" -f "$STAMPED/ci/${f}-values.yaml" --set global.compositionId=r0123456789ab > "/tmp/new-${f}.yaml"
-            cmp "/tmp/base-${f}.yaml" "/tmp/new-${f}.yaml" && echo "byte-identical: ${f} ($(wc -c < /tmp/new-${f}.yaml) bytes)"
-          done
-
       # Groups are subjects, never names: a full-path group ("/acme/dev") binds as given and no object name carries it.
       - name: helm unittest
         run: |
