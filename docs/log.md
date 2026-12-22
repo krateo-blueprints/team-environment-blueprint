@@ -12,6 +12,15 @@ timestamp: 2026-12-14T00:00:00+00:00
 ---
 # Changelog
 
+## 0.1.2: the Marketplace lists it
+
+`krateo.io/kind` was `blueprint` and `krateo.io/category` was `security`; neither is in the Marketplace vocabulary (PUBLISHING.md
+rules 17 and 18: kind is `page-set` or `outcome`, category one of virtual-machine, kubernetes-cluster, database, storage, network,
+identity, environment), so the Marketplace would not have listed the chart. Now `kind: outcome` (it delivers a working result from
+its form alone), `category: environment`, `maturity: alpha`, and `runs-on: any-cluster` (rule 24). New `hack/check_marketplace.py`
+holds the four to the vocabulary, which lint fetches from the charts repository at a pinned commit; its self-test plants each fault.
+README says a NetworkPolicy needs a plugin that enforces it. No `krateo.io/requires-*`: the chart creates only core and RBAC kinds.
+
 ## Unreleased
 
 - `krateo.io/creates` in `Chart.yaml`, in the form PUBLISHING.md rule 20 defines and the portal reads: `<count> <group>/<Kind>` per line, sorted, no description (`1 core/LimitRange`, `1 core/Namespace`, `1 core/ResourceQuota`, `4 networking.k8s.io/NetworkPolicy`, `3 rbac.authorization.k8s.io/Role`, `3 rbac.authorization.k8s.io/RoleBinding`), counted over the render with every input set. `hack/check_creates.py` holds it to that render in the lint workflow (a kind rendered and not declared, declared and not rendered, or counted differently fails), and `tests/creates_test.yaml` pins what each template renders. It is authored because the chart's own defaults cannot render (`namespace` is required), so the publisher's single default render would write nothing. An earlier draft of this change used the described form `group/Kind: text` that app-with-repo publishes; the portal reads only the count form, so that draft would have shown "unknown".

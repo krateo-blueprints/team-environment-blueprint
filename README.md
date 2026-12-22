@@ -16,6 +16,10 @@ One Team environment is:
 
 Deleting the environment deletes the namespace, and everything the team put in it.
 
+**Network policies need a network plugin that enforces them.** The cluster's CNI must enforce `NetworkPolicy` (Calico, Cilium and
+others do; a cluster without such a plugin accepts the objects and ignores them, so the namespace is then NOT isolated).
+The chart runs on any Kubernetes cluster (`krateo.io/runs-on: any-cluster`).
+
 ### The rules it keeps
 
 | rule | how it is met |
