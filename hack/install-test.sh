@@ -183,6 +183,46 @@ for fixture in "${fixtures[@]}"; do
     echo "present: ${kind} ${ns}/${name}"
   done < "${expected}"
 
+  # Fixtures that name `services` also prove what the groups can do on the real API server: the enabled kind is
+  # allowed for editors and refused (403) for any other, nothing leaks to another namespace, viewers only read, and taking
+  # the service away from the composition removes the rule in place (the same Role, not a new one).
+  n_services="$(yq '.services // [] | length' "${fixture}")"
+  if [ "${n_services}" -gt 0 ]; then
+    step "services of ${base}"
+    probe_ns="$(yq -r .namespace "${fixture}")"
+    svc="$(yq -r '.services[0]' "${fixture}")"
+    editors="$(yq -r '.groups.editors[0]' "${fixture}")"
+    viewers="$(yq -r '.groups.viewers[0]' "${fixture}")"
+    cr_group="${cr_api%%/*}"
+    can() { k auth can-i "$1" "$2" -n "$3" --as svc-probe --as-group "$4" 2>/dev/null || true; }
+    [ "$(can create "${svc}.${cr_group}" "${probe_ns}" "${editors}")" = yes ] || fail "${base}: an editor cannot create the enabled service ${svc}"
+    [ "$(can delete "${svc}.${cr_group}" "${probe_ns}" "${editors}")" = yes ] || fail "${base}: an editor cannot delete the enabled service ${svc}"
+    [ "$(can create "zzother.${cr_group}" "${probe_ns}" "${editors}")" = no ] || fail "${base}: an editor can create a service that is not enabled"
+    [ "$(can create "${svc}.${cr_group}" kube-system "${editors}")" = no ] || fail "${base}: the enabled service leaked to another namespace"
+    [ "$(can get "${svc}.${cr_group}" "${probe_ns}" "${viewers}")" = yes ] || fail "${base}: a viewer cannot read the enabled service"
+    [ "$(can create "${svc}.${cr_group}" "${probe_ns}" "${viewers}")" = no ] || fail "${base}: a viewer can create the enabled service"
+    # The real request path, not only the access review: an enabled kind is answered (200), any other is refused by the API server (403).
+    ok_out="$(k get --raw "/apis/${cr_api}/namespaces/${probe_ns}/${svc}" --as svc-probe --as-group "${editors}" 2>&1)" \
+      || fail "${base}: listing the enabled service as an editor was refused: ${ok_out}"
+    if no_out="$(k get --raw "/apis/${cr_api}/namespaces/${probe_ns}/zzother" --as svc-probe --as-group "${editors}" 2>&1)"; then
+      fail "${base}: a service that is not enabled was answered: ${no_out}"
+    fi
+    grep -qi forbidden <<< "${no_out}" || fail "${base}: a service that is not enabled was not refused with 403: ${no_out}"
+    echo "ok: ${svc} allowed, zzother refused (403), kube-system refused, viewers read only"
+    # Taking the service away: the rule goes, the Role stays the same object.
+    role_uid="$(k -n "${probe_ns}" get role team-environment-editor -o jsonpath='{.metadata.uid}')"
+    k -n "${cr_ns}" patch "${cr_resource}/${cr_name}" --type merge -p '{"spec":{"services":[]}}'
+    deadline=$(( $(date +%s) + READY_TIMEOUT ))
+    until [ "$(can create "${svc}.${cr_group}" "${probe_ns}" "${editors}")" = no ]; do
+      [ "$(date +%s)" -lt "${deadline}" ] || fail "${base}: the service is still allowed after it was removed from the composition"
+      sleep 3
+    done
+    [ "$(k -n "${probe_ns}" get role team-environment-editor -o jsonpath='{.metadata.uid}')" = "${role_uid}" ] \
+      || fail "${base}: the Role was replaced, not updated in place"
+    [ "$(can create "pods" "${probe_ns}" "${editors}")" = yes ] || fail "${base}: removing the service took away the editors' other rights"
+    echo "ok: ${svc} taken away in place; the editors keep their other rights"
+  fi
+
   step "delete ${base}"
   k -n "${cr_ns}" delete "${cr_resource}/${cr_name}" --timeout="${DELETE_TIMEOUT}s"
   # A cluster-scoped child (the Namespace) is deleted after the composition object is gone: wait for each object.

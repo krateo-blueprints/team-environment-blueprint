@@ -10,6 +10,9 @@ metadata:
     {{- include "team-environment.labels" . | nindent 4 }}
 rules:
   {{- include "team-environment.rules.manage" . | nindent 2 }}
+  {{- with .Values.services }}
+  {{- include "team-environment.rules.services-manage" . | nindent 2 }}
+  {{- end }}
   # An admin also owns the namespace's service accounts and its Roles and RoleBindings. Kubernetes still
   # refuses a Role that grants more than the admin holds.
   - apiGroups: [""]
@@ -45,6 +48,9 @@ metadata:
     {{- include "team-environment.labels" . | nindent 4 }}
 rules:
   {{- include "team-environment.rules.manage" . | nindent 2 }}
+  {{- with .Values.services }}
+  {{- include "team-environment.rules.services-manage" . | nindent 2 }}
+  {{- end }}
   - apiGroups: [""]
     resources: [serviceaccounts]
     verbs: [get, list, watch]
@@ -75,6 +81,9 @@ metadata:
     {{- include "team-environment.labels" . | nindent 4 }}
 rules:
   {{- include "team-environment.rules.read" . | nindent 2 }}
+  {{- with .Values.services }}
+  {{- include "team-environment.rules.services-read" . | nindent 2 }}
+  {{- end }}
   {{- include "team-environment.rules.limits-read" . | nindent 2 }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1

@@ -100,6 +100,19 @@
         }
       }
     },
+    "services": {
+      "type": "array",
+      "default": [],
+      "maxItems": 50,
+      "title": "Services the groups may create",
+      "description": "Composition kinds the groups of this namespace may create here, named by the plural resource of the kind (for example webapps), in the composition.krateo.io group. Each is added to the admins' and editors' Roles, and read-only to the viewers'. Empty: no composition can be created in the namespace. A name is lowercase letters and digits only: wildcards, slashes and subresources are refused.",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 63,
+        "pattern": "^[a-z][a-z0-9]*$"
+      }
+    },
     "quota": {
       "type": "object",
       "additionalProperties": false,

@@ -68,4 +68,13 @@ refuse() { # <message to find> <helm args...>
 refuse "missing property 'namespace'"
 for n in krateo-system default kube-public "${word}-acme"; do refuse "is reserved by the platform" --set "namespace=${n}"; done
 refuse "is reserved by the cluster" --set namespace=ok --set 'groups.viewers[0]=system:masters'
-echo "ok: the reserved names and groups are refused, and a missing namespace is refused"
+# A service is a plural resource name: a wildcard, a subresource, a slash or an uppercase name never reaches a Role.
+for bad in '*' 'webapps/status' 'apps/webapps' 'WebApps'; do
+  refuse "services.0" --set namespace=ok --set "services[0]=${bad}"
+done
+# And an enabled service lands in the one group, with no wildcard and no escalation verb (the loop above for every fixture already
+# checks that); here the services fixture must really carry the rule it exists to carry.
+yq -N 'select(.kind=="Role") | .rules[] | select(.apiGroups[0]=="composition.krateo.io") | .resources[]' \
+  <<< "$(helm template t "${chart}" -f "${chart}/ci/services-values.yaml" --set global.compositionId=r0123456789ab)" | grep -qx teamenvironments \
+  || fail "control: the services fixture renders no composition rule"
+echo "ok: the reserved names and groups are refused, a missing namespace is refused, and so is a service that is not a plain resource name"
