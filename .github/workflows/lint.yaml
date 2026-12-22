@@ -60,6 +60,9 @@ jobs:
 
       # krateo.io/creates equals what the render makes with every input set (the full fixture names all three groups, so
       # the Role and RoleBinding are in it). The checker's own self-test runs first.
+      - name: refusal texts name the field, not the value (with a control)
+        run: hack/check-refusal-text.sh
+
       - name: krateo.io/creates equals the render
         run: |
           set -euo pipefail
