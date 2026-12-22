@@ -16,9 +16,12 @@ keywords:
 sources:
   - https://github.com/krateo-blueprints/team-environment-blueprint
 annotations:
-  krateo.io/kind: blueprint
-  krateo.io/category: security
+  # An outcome (PUBLISHING.md rule 17): a working result from its form alone. The Marketplace lists only outcomes, and
+  # only values of the closed vocabulary (rules 18, 19 and 24); hack/check_marketplace.py holds these four to it.
+  krateo.io/kind: outcome
+  krateo.io/category: environment
   krateo.io/maturity: alpha
+  krateo.io/runs-on: any-cluster
   # What an install creates, in the form PUBLISHING.md rule 20 defines and the portal reads: `<count> <group>/<Kind>`, one
   # per line, sorted by group/Kind, counted over the render with every input set (all three groups named, so the Roles and
   # RoleBindings are in it; hack/check_creates.py holds it to that render). No description text: a description rots.
