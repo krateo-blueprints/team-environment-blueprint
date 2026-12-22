@@ -74,7 +74,7 @@ for bad in '*' 'webapps/status' 'apps/webapps' 'WebApps'; do
 done
 # And an enabled service lands in the one group, with no wildcard and no escalation verb (the loop above for every fixture already
 # checks that); here the services fixture must really carry the rule it exists to carry.
-yq -N 'select(.kind=="Role") | .rules[] | select(.apiGroups[0]=="composition.krateo.io") | .resources[]' \
-  <<< "$(helm template t "${chart}" -f "${chart}/ci/services-values.yaml" --set global.compositionId=r0123456789ab)" | grep -qx teamenvironments \
-  || fail "control: the services fixture renders no composition rule"
+svc_render="$(helm template t "${chart}" -f "${chart}/ci/services-values.yaml" --set global.compositionId=r0123456789ab)"
+svc_rules="$(yq -N 'select(.kind=="Role") | .rules[] | select(.apiGroups[0]=="composition.krateo.io") | .resources[]' <<< "${svc_render}")"
+grep -qx teamenvironments <<< "${svc_rules}" || fail "control: the services fixture renders no composition rule"
 echo "ok: the reserved names and groups are refused, a missing namespace is refused, and so is a service that is not a plain resource name"
