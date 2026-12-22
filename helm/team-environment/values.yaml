@@ -12,6 +12,11 @@ groups:
   editors: []
   viewers: []
 
+# Services (blueprints) the groups may create in this namespace: the plural resource names of composition kinds
+# (group composition.krateo.io, fixed), for example [webapps]. Each one is added to the admins' and editors' Roles
+# (and read-only to the viewers'). Empty adds nothing: the groups can create no composition here.
+services: []
+
 # One ResourceQuota, for this namespace only. It draws on no other quota and extends none; it subdivides only where
 # something already bounds the whole cluster (see the README).
 quota:

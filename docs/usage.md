@@ -44,6 +44,31 @@ kubectl auth can-i create deployments -n <namespace> --as dev --as-group <editor
 kubectl auth can-i update resourcequotas -n <namespace> --as dev --as-group <admins group> # no
 ```
 
+## Which blueprints the groups may use
+
+By default the groups can run workloads in the namespace but create no composition, because a Role names the kinds it
+allows and none is named. List the blueprints in `services` by the plural resource name of their kind:
+
+```yaml
+spec:
+  namespace: payments-dev
+  groups:
+    editors: [payments-devs]
+  services: [webapps, databases]
+```
+
+Admins and editors may then create, change and delete `webapps` and `databases` (group `composition.krateo.io`) in
+this namespace and nowhere else; viewers may read them. Any other composition kind is refused by the API server
+(403). Removing a name from the list removes the rule from the same Role; compositions already created stay.
+
+```sh
+kubectl auth can-i create webapps.composition.krateo.io -n payments-dev --as dev --as-group payments-devs   # yes
+kubectl auth can-i create other.composition.krateo.io  -n payments-dev --as dev --as-group payments-devs   # no
+```
+
+The list does not make a blueprint appear or disappear in the Marketplace: that is decided by who may list its
+definition. It decides only what can be created in this namespace.
+
 ## What it does not do
 
 - It does not give the internet to the pods. Egress is denied except the namespace itself and DNS; add what a

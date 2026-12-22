@@ -75,3 +75,18 @@ apiGroups or verbs of "*", and none grants escalate, bind or impersonate.
   resources: [poddisruptionbudgets]
   verbs: [get, list, watch, create, update, patch, delete, deletecollection]
 {{- end -}}
+
+{{/* The composition kinds the namespace's groups may use, named in .Values.services: group fixed, no wildcard (the schema
+     pattern allows lowercase letters and digits only). Admins and editors manage them, viewers read them. Rendered only
+     when the list is not empty, so an empty list changes nothing. */}}
+{{- define "team-environment.rules.services-manage" -}}
+- apiGroups: [composition.krateo.io]
+  resources: {{ . | toJson }}
+  verbs: [get, list, watch, create, update, patch, delete, deletecollection]
+{{- end -}}
+
+{{- define "team-environment.rules.services-read" -}}
+- apiGroups: [composition.krateo.io]
+  resources: {{ . | toJson }}
+  verbs: [get, list, watch]
+{{- end -}}

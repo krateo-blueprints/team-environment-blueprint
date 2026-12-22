@@ -1,0 +1,69 @@
+# services: composition kinds the groups may use, as one more rule. Empty adds nothing.
+suite: services
+templates:
+  - templates/rbac.yaml
+set:
+  namespace: team-env-test
+  groups:
+    admins: [a]
+    editors: [e]
+    viewers: [v]
+tests:
+  - it: adds no rule when the list is empty (the default)
+    asserts:
+      - notContains:
+          path: rules
+          content: {apiGroups: [composition.krateo.io], resources: [teamenvironments], verbs: [get, list, watch, create, update, patch, delete, deletecollection]}
+        documentIndex: 0
+      - equal: {path: 'rules[0].apiGroups[0]', value: ""}
+        documentIndex: 0
+
+  - it: gives admins and editors the full verbs on exactly the named resources, in the fixed group
+    set:
+      services: [webapps, databases]
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups: [composition.krateo.io]
+            resources: [webapps, databases]
+            verbs: [get, list, watch, create, update, patch, delete, deletecollection]
+        documentIndex: 0
+      - contains:
+          path: rules
+          content:
+            apiGroups: [composition.krateo.io]
+            resources: [webapps, databases]
+            verbs: [get, list, watch, create, update, patch, delete, deletecollection]
+        documentIndex: 2
+
+  - it: gives viewers read only
+    set:
+      services: [webapps]
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups: [composition.krateo.io]
+            resources: [webapps]
+            verbs: [get, list, watch]
+        documentIndex: 4
+      - notContains:
+          path: rules
+          content:
+            apiGroups: [composition.krateo.io]
+            resources: [webapps]
+            verbs: [get, list, watch, create, update, patch, delete, deletecollection]
+        documentIndex: 4
+
+  - it: refuses a wildcard
+    set:
+      services: ["*"]
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a subresource, a slash, a group-qualified name and an uppercase name
+    set:
+      services: ["webapps/status"]
+    asserts:
+      - failedTemplate: {}

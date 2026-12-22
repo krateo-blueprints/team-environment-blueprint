@@ -1,0 +1,8 @@
+# Services: the groups may create the listed composition kinds in the namespace. teamenvironments is a kind every
+# cluster that installs this chart serves, so the install test can probe a real, served resource.
+namespace: team-env-services
+groups:
+  admins: [team-env-svc-admins]
+  editors: [team-env-svc-editors]
+  viewers: [team-env-svc-viewers]
+services: [teamenvironments]

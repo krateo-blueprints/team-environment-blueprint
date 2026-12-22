@@ -68,6 +68,7 @@ Who can see the blueprint in the portal is not decided by this chart: whoever re
 | `namespace` | none, required | the namespace to create; it must not exist |
 | `podSecurity` | `baseline` | Pod Security Admission level enforced: `privileged`, `baseline` or `restricted` |
 | `groups.admins`, `.editors`, `.viewers` | `[]` | groups named by your identity provider; an empty list creates nothing for that level |
+| `services` | `[]` | blueprints the groups may create here: plural resource names of composition kinds (group `composition.krateo.io`, no wildcard), added to the admins' and editors' Roles and read-only to the viewers'; empty adds nothing |
 | `quota.*` | 20 pods, 4/8 CPU, 8Gi/16Gi memory, 10 PVCs, 10 Services | the ResourceQuota |
 | `limitRange.*` | 100m/128Mi requested, 500m/512Mi limited | what a container gets when it declares nothing |
 | `networkPolicy.allowSameNamespace` | `true` | pods of the namespace may talk to each other |
