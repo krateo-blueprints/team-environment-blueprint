@@ -142,6 +142,9 @@ echo "the definition serves ${cr_kind} at ${cr_api}"
 # ---------------------------------------------------------------------------------------------------------------
 shopt -s nullglob
 fixtures=("${CHART_DIR}"/ci/*-values.yaml)
+# The values the blueprint sandbox installs with are installed, Ready and deleted again like every ci fixture: the
+# namespace they create must disappear with the composition.
+[ -f "${CHART_DIR}/sandbox-values.yaml" ] && fixtures+=("${CHART_DIR}/sandbox-values.yaml")
 [ "${#fixtures[@]}" -gt 0 ] || fail "no ${CHART_DIR}/ci/*-values.yaml: nothing to install"
 
 # Every kind the cluster serves that can be listed, for the leftovers check at the end.

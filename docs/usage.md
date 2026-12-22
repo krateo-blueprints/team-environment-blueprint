@@ -69,6 +69,12 @@ kubectl auth can-i create other.composition.krateo.io  -n payments-dev --as dev 
 The list does not make a blueprint appear or disappear in the Marketplace: that is decided by who may list its
 definition. It decides only what can be created in this namespace.
 
+## The sandbox
+
+`sandbox-values.yaml` (in the chart) names the one required value, a neutral namespace `team-env-sandbox`, so the
+blueprint sandbox can install it. Everything the install made, the namespace included, is removed when the composition
+is deleted; the install test checks this for the sandbox values as it does for every fixture.
+
 ## What it does not do
 
 - It does not give the internet to the pods. Egress is denied except the namespace itself and DNS; add what a

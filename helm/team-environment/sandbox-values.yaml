@@ -1,0 +1,7 @@
+# The values the blueprint sandbox installs with, on top of values.yaml (the sandbox validates the merge against
+# values.schema.json before it installs anything). Not defaults: nothing outside the sandbox reads this file.
+#
+# `namespace` is required and has no default, so the sandbox needs a stand-in. It is a neutral example name for the
+# environment the sandbox creates and deletes again with the install: the Namespace is a child of the composition,
+# and deleting the composition deletes it with everything in it (hack/install-test.sh proves it for this file too).
+namespace: team-env-sandbox

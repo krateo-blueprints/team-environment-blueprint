@@ -58,6 +58,18 @@ jobs:
             echo "::endgroup::"
           done
 
+      # krateo.io/creates equals what the render makes with every input set (the full fixture names all three groups, so
+      # the Role and RoleBinding are in it). The checker's own self-test runs first.
+      - name: krateo.io/creates equals the render
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pyyaml
+          python3 -I hack/check_creates.py --self-test
+          helm template t "$STAMPED" -f "$STAMPED/ci/full-values.yaml" --set global.compositionId=r0123456789ab > /tmp/render.yaml
+          python3 -I hack/check_creates.py "$STAMPED/Chart.yaml" /tmp/render.yaml
+          # The sandbox values render too, and with them the sandbox install is a subset of what is declared.
+          helm lint --strict "$STAMPED" -f "$STAMPED/sandbox-values.yaml" --set global.compositionId=r0123456789ab
+
       # Chart attribution: the installer's retraction gate reads org.opencontainers.image.source (never `sources:`), and
       # the index's owner resolution reads krateo.io/source-repo (PUBLISHING.md rule 6). Both must name THIS repository.
       - name: The chart names the repository that builds it

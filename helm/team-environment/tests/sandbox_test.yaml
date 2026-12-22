@@ -1,0 +1,34 @@
+suite: sandbox values
+templates:
+  - templates/namespace.yaml
+  - templates/resourcequota.yaml
+  - templates/limitrange.yaml
+  - templates/networkpolicy.yaml
+  - templates/rbac.yaml
+release:
+  name: sandbox
+tests:
+  - it: sandbox-values.yaml validates against the schema and renders the namespace, its limits and the network policy
+    values:
+      - ../sandbox-values.yaml
+    asserts:
+      - isKind: {of: Namespace}
+        template: templates/namespace.yaml
+      - equal: {path: metadata.name, value: team-env-sandbox}
+        template: templates/namespace.yaml
+      - isKind: {of: ResourceQuota}
+        template: templates/resourcequota.yaml
+      - isKind: {of: LimitRange}
+        template: templates/limitrange.yaml
+      - isKind: {of: NetworkPolicy}
+        template: templates/networkpolicy.yaml
+        documentIndex: 0
+      - hasDocuments: {count: 0}
+        template: templates/rbac.yaml
+
+  - it: the sandbox namespace is not one the platform reserves
+    values:
+      - ../sandbox-values.yaml
+    asserts:
+      - notMatchRegex: {path: metadata.name, pattern: '^(kube-|krateo-system$|default$)'}
+        template: templates/namespace.yaml

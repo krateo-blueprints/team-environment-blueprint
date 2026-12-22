@@ -18,6 +18,7 @@ word="ten""ant"   # spelled in two pieces so this file does not trip the check i
 fail() { echo "::error::$*" >&2; exit 1; }
 shopt -s nullglob
 fixtures=("${chart}"/ci/*-values.yaml)
+[ ! -f "${chart}/sandbox-values.yaml" ] || fixtures+=("${chart}/sandbox-values.yaml")   # what the sandbox installs obeys the same rules
 [ "${#fixtures[@]}" -gt 0 ] || fail "no ci/*-values.yaml in ${chart}"
 
 for f in "${fixtures[@]}"; do
