@@ -1,0 +1,41 @@
+suite: what an install creates
+templates:
+  - templates/namespace.yaml
+  - templates/resourcequota.yaml
+  - templates/limitrange.yaml
+  - templates/networkpolicy.yaml
+  - templates/rbac.yaml
+release:
+  name: team
+set:
+  namespace: team-env-test
+tests:
+  - it: with no group named it renders the namespace, quota, limit range and network policies, and no Role
+    asserts:
+      - hasDocuments: {count: 1}
+        template: templates/namespace.yaml
+      - hasDocuments: {count: 1}
+        template: templates/resourcequota.yaml
+      - hasDocuments: {count: 1}
+        template: templates/limitrange.yaml
+      - isKind: {of: NetworkPolicy}
+        template: templates/networkpolicy.yaml
+        documentIndex: 0
+      - hasDocuments: {count: 0}
+        template: templates/rbac.yaml
+
+  - it: with the three groups named it adds a Role and a RoleBinding for each
+    set:
+      groups:
+        admins: [a]
+        editors: [e]
+        viewers: [v]
+    asserts:
+      - hasDocuments: {count: 6}
+        template: templates/rbac.yaml
+      - isKind: {of: Role}
+        template: templates/rbac.yaml
+        documentIndex: 0
+      - isKind: {of: RoleBinding}
+        template: templates/rbac.yaml
+        documentIndex: 1
