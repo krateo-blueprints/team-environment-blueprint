@@ -19,15 +19,16 @@ annotations:
   krateo.io/kind: blueprint
   krateo.io/category: security
   krateo.io/maturity: alpha
-  # What an install creates, checked against the render with every input set (hack/check_creates.py): group/Kind,
-  # one per line, sorted. The Role and RoleBinding appear when a group is named, the NetworkPolicy always.
+  # What an install creates, in the form PUBLISHING.md rule 20 defines and the portal reads: `<count> <group>/<Kind>`, one
+  # per line, sorted by group/Kind, counted over the render with every input set (all three groups named, so the Roles and
+  # RoleBindings are in it; hack/check_creates.py holds it to that render). No description text: a description rots.
   krateo.io/creates: |-
-    core/LimitRange: The default container requests and limits of the namespace
-    core/Namespace: The team's namespace, with a Pod Security level enforced
-    core/ResourceQuota: One ceiling for the namespace, never drawn from another quota
-    networking.k8s.io/NetworkPolicy: Default deny, with allows for the namespace, DNS and named ingress
-    rbac.authorization.k8s.io/Role: Namespaced access for each group you name (admins, editors, viewers)
-    rbac.authorization.k8s.io/RoleBinding: Binds each Role to its groups
+    1 core/LimitRange
+    1 core/Namespace
+    1 core/ResourceQuota
+    4 networking.k8s.io/NetworkPolicy
+    3 rbac.authorization.k8s.io/Role
+    3 rbac.authorization.k8s.io/RoleBinding
   # The repository that builds this chart (PUBLISHING.md rule 6): the chart is named after what it
   # provisions, not after the repository.
   krateo.io/source-repo: https://github.com/krateo-blueprints/team-environment-blueprint
