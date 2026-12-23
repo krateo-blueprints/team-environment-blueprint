@@ -19,6 +19,8 @@ annotations:
   # An outcome (PUBLISHING.md rule 17): a working result from its form alone. The Marketplace lists only outcomes, and
   # only values of the closed vocabulary (rules 18, 19 and 24); hack/check_marketplace.py holds these four to it.
   krateo.io/kind: outcome
+  # The title the Marketplace shows (PUBLISHING.md rule 17).
+  krateo.io/display-name: "Team workspace"
   krateo.io/category: environment
   krateo.io/maturity: alpha
   krateo.io/runs-on: any-cluster
