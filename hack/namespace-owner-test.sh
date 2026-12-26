@@ -85,8 +85,9 @@ order() { # <request namespace> <environment namespace> <admin group>
 mkreq() { k create namespace "$1" >/dev/null || die "namespace $1"; }
 ready() { [ "$(k -n "$1" get "$res" env -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}')" = True ]; }
 releases() { hm list -n "$1" -o json | jq -r '.[] | .status + " " + .chart' ; }
-deployed() { releases "$1" | grep -q '^deployed '; }
-on_version() { releases "$1" | grep -qx "deployed team-environment-$2"; }
+# read into a variable first: with pipefail, `... | grep -q` can turn a true answer into a failure (SIGPIPE)
+deployed() { local out; out="$(releases "$1")"; grep -q '^deployed ' <<<"$out"; }
+on_version() { local out; out="$(releases "$1")"; grep -qx "deployed team-environment-$2" <<<"$out"; }
 # Where the refusal can be read: the order, its events, or the controller that serves the kind.
 says() {
   local out
@@ -128,7 +129,9 @@ mkreq req-b; order req-b env-x team-b | k apply -f - || die "order B"
 waitfor 240 says req-b; row $? "R3 the refusal sentence is reported for the second"
 sleep 150
 where_says req-b
+ready req-a; row $? "R3 the first reads Ready (so that 'not Ready' below means something)"
 ! ready req-b; row $? "R3 the second is not Ready"
+deployed req-a; row $? "R3 the first reads as deployed (so that 'no deployed release' below means something)"
 ! deployed req-b; row $? "R3 the second has no deployed release"
 snap env-x > "${work}/after.json"
 diff "${work}/before.json" "${work}/after.json"; row $? "R3 nothing of the first changed (namespace UID and marks, roles, bindings, policies, limits, quota)"
