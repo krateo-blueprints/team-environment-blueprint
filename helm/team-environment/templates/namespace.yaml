@@ -1,3 +1,4 @@
+{{- include "team-environment.namespaceOwner" . -}}
 apiVersion: v1
 kind: Namespace
 metadata:

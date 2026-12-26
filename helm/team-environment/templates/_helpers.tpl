@@ -11,6 +11,22 @@ install does not apply the generated CRD's rules, so the chart refuses them too.
 {{- end -}}
 
 {{/*
+An environment is a namespace this release creates. One that already exists is accepted only when it carries this
+release's own Helm marks (an upgrade, or the next reconciliation); any other is refused, whether another release manages
+it or nothing does. A render that cannot see the cluster (helm template) finds nothing and passes. It is a check at
+render time: it does not decide between two renders that both ran before the namespace existed.
+*/}}
+{{- define "team-environment.namespaceOwner" -}}
+{{- $found := lookup "v1" "Namespace" "" (include "team-environment.namespace" .) -}}
+{{- if $found -}}
+{{- $marks := (($found.metadata | default dict).annotations) | default dict -}}
+{{- if or (ne (index $marks "meta.helm.sh/release-name" | default "") .Release.Name) (ne (index $marks "meta.helm.sh/release-namespace" | default "") .Release.Namespace) -}}
+{{- fail "the namespace already exists and this release does not manage it: choose another name" -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Labels on every object.
 */}}
 {{- define "team-environment.labels" -}}
