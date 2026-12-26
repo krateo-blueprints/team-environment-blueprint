@@ -1,0 +1,59 @@
+suite: a namespace that exists
+templates:
+  - templates/namespace.yaml
+release:
+  name: mine
+  namespace: requests
+set:
+  namespace: env-x
+kubernetesProvider:
+  scheme:
+    "v1/Namespace":
+      gvr: {version: v1, resource: namespaces}
+      namespaced: false
+tests:
+  - it: renders when no namespace of that name exists
+    asserts:
+      - hasDocuments: {count: 1}
+  - it: renders when this release manages it (an upgrade)
+    kubernetesProvider:
+      objects:
+        - apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: env-x
+            annotations: {meta.helm.sh/release-name: mine, meta.helm.sh/release-namespace: requests}
+    asserts:
+      - hasDocuments: {count: 1}
+  - it: refuses one that another release manages
+    kubernetesProvider:
+      objects:
+        - apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: env-x
+            annotations: {meta.helm.sh/release-name: other, meta.helm.sh/release-namespace: requests}
+    asserts:
+      - failedTemplate:
+          errorPattern: does not manage it
+  - it: refuses one managed by a release of the same name in another namespace
+    kubernetesProvider:
+      objects:
+        - apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: env-x
+            annotations: {meta.helm.sh/release-name: mine, meta.helm.sh/release-namespace: elsewhere}
+    asserts:
+      - failedTemplate:
+          errorPattern: does not manage it
+  - it: refuses one that no release manages
+    kubernetesProvider:
+      objects:
+        - apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: env-x
+    asserts:
+      - failedTemplate:
+          errorPattern: does not manage it

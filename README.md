@@ -69,7 +69,7 @@ Who can see the blueprint in the portal is not decided by this chart: whoever re
 
 | value | default | what it is |
 |---|---|---|
-| `namespace` | none, required | the namespace to create; it must not exist |
+| `namespace` | none, required | the namespace to create; it must not exist: a namespace that the release does not already manage is refused |
 | `podSecurity` | `baseline` | Pod Security Admission level enforced: `privileged`, `baseline` or `restricted` |
 | `groups.admins`, `.editors`, `.viewers` | `[]` | groups named by your identity provider; an empty list creates nothing for that level |
 | `services` | `[]` | blueprints the groups may create here: plural resource names of composition kinds (group `composition.krateo.io`, no wildcard), added to the admins' and editors' Roles and read-only to the viewers'; empty adds nothing |

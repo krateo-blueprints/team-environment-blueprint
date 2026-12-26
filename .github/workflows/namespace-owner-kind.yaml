@@ -1,0 +1,36 @@
+name: namespace-owner-kind
+
+# Two environments that name one namespace, through core-provider on a kind cluster (hack/namespace-owner-test.sh).
+on:
+  pull_request:
+    paths:
+      - "helm/**"
+      - "hack/namespace-owner-test.sh"
+      - ".github/workflows/namespace-owner-kind.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
+        with:
+          version: v3.19.0
+
+      - name: Create the kind cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: v0.33.0
+          node_image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+          cluster_name: namespace-owner
+
+      - name: A second environment of the same namespace is refused
+        env:
+          CORE_PROVIDER_VERSION: 2.13.193
+        run: hack/namespace-owner-test.sh

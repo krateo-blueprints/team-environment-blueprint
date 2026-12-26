@@ -12,6 +12,14 @@ timestamp: 2026-12-14T00:00:00+00:00
 ---
 # Changelog
 
+## 0.1.4: a namespace the release does not manage is refused
+
+An environment whose `namespace` already exists is refused at render, unless this release manages it: "the namespace
+already exists and this release does not manage it: choose another name". An upgrade and the periodic reconciliation
+pass. The check reads the cluster at render time, so `helm template` does not see it. `hack/namespace-owner-test.sh`
+holds this on a real cluster; of two environments it creates at the same moment for one namespace, one is installed and
+the other is refused.
+
 ## 0.1.2: the Marketplace lists it
 
 `krateo.io/kind` was `blueprint` and `krateo.io/category` was `security`; neither is in the Marketplace vocabulary (PUBLISHING.md
