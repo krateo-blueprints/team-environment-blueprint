@@ -84,14 +84,16 @@ order() { # <request namespace> <environment namespace> <admin group>
 }
 mkreq() { k create namespace "$1" >/dev/null || die "namespace $1"; }
 ready() { [ "$(k -n "$1" get "$res" env -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}')" = True ]; }
-releases() { hm list -n "$1" -a -o json | jq -r '.[] | .status + " " + .chart' ; }
+releases() { hm list -n "$1" -o json | jq -r '.[] | .status + " " + .chart' ; }
 deployed() { releases "$1" | grep -q '^deployed '; }
 on_version() { releases "$1" | grep -qx "deployed team-environment-$2"; }
 # Where the refusal can be read: the order, its events, or the controller that serves the kind.
 says() {
-  { k -n "$1" get "$res" env -o json; k -n "$1" get events -o json
-    for p in $(k -n krateo-system get pods -o name); do k -n krateo-system logs "$p" --tail=2000 2>/dev/null | grep -F "$1"; done
-  } 2>/dev/null | grep -qF "$sentence"
+  local out
+  out="$( { k -n "$1" get "$res" env -o json; k -n "$1" get events -o json
+    for p in $(k -n krateo-system get pods -o name); do k -n krateo-system logs "$p" --tail=2000 | grep -F "$1"; done
+  } 2>/dev/null )"
+  grep -qF "$sentence" <<<"$out"
 }
 where_says() { # which of the three carries it, for the report
   echo "  in the order's status:  $(k -n "$1" get "$res" env -o json | grep -cF "$sentence")"
@@ -103,13 +105,15 @@ snap() { {
   k -n "$1" get role,rolebinding,limitrange,networkpolicy -o json | jq -S '[.items[]|{kind,name:.metadata.name,uid:.metadata.uid,rv:.metadata.resourceVersion,subjects,rules,spec,labels:.metadata.labels}]'
   k -n "$1" get resourcequota -o json | jq -S '[.items[]|{name:.metadata.name,uid:.metadata.uid,spec,labels:.metadata.labels,annotations:.metadata.annotations}]'
 } 2>&1; }
-subjects() { k -n "$1" get rolebinding -o jsonpath='{.items[*].subjects[*].name}'; }
+# the groups bound in a namespace (the controller's own ServiceAccount binding is not one)
+subjects() { k -n "$1" get rolebinding -o json | jq -r '[.items[].subjects[]? | select(.kind=="Group") | .name] | unique | join(" ")'; }
 dump() { echo "--- $1"; k -n "$1" get "$res" env -o jsonpath='{.status.conditions}'; echo; releases "$1"; }
 
 step "R1 an environment from before the check"
 mkreq req-a; order req-a env-x team-a | k apply -f - || die "order A"
 waitfor 420 ready req-a; row $? "R1 the first environment is Ready (0.0.1)"
 uid="$(k get ns env-x -o jsonpath='{.metadata.uid}')"
+deployed req-a; row $? "R1 its release is seen as deployed (so that 'no deployed release' below means something)"
 
 step "R2 the definition moves to the version with the check"
 register 0.0.2; waitfor 420 served 0.0.2; row $? "R2 definition 0.0.2 Ready"
@@ -128,7 +132,7 @@ where_says req-b
 ! deployed req-b; row $? "R3 the second has no deployed release"
 snap env-x > "${work}/after.json"
 diff "${work}/before.json" "${work}/after.json"; row $? "R3 nothing of the first changed (namespace UID and marks, roles, bindings, policies, limits, quota)"
-[ "$(subjects env-x | tr ' ' '\n' | sort -u | tr '\n' ' ')" = "team-a " ]; row $? "R3 bindings name only the first group: $(subjects env-x)"
+[ "$(subjects env-x)" = team-a ]; row $? "R3 bindings name only the first group: $(subjects env-x)"
 dump req-b
 
 step "R4 the first is changed while the second is refused"
