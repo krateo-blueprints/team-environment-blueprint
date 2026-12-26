@@ -14,7 +14,8 @@ install does not apply the generated CRD's rules, so the chart refuses them too.
 An environment is a namespace this release creates. One that already exists is accepted only when it carries this
 release's own Helm marks (an upgrade, or the next reconciliation); any other is refused, whether another release manages
 it or nothing does. A render that cannot see the cluster (helm template) finds nothing and passes. It is a check at
-render time: it does not decide between two renders that both ran before the namespace existed.
+render time; hack/namespace-owner-test.sh creates pairs of environments at the same moment, and one of each pair is
+installed while the other is refused.
 */}}
 {{- define "team-environment.namespaceOwner" -}}
 {{- $found := lookup "v1" "Namespace" "" (include "team-environment.namespace" .) -}}
