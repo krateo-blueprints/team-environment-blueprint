@@ -116,7 +116,7 @@ jobs:
     env:
       VERSION: ${{ needs.preflight.outputs.version }}
     steps:
-      - uses: azure/setup-helm@v5
+      - uses: azure/setup-helm@v5.1.0
       - uses: actions/download-artifact@v8
         with:
           name: release-oci-charts

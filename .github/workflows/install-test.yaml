@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: azure/setup-helm@v5
+      - uses: azure/setup-helm@v5.1.0
 
       # core-provider needs Kubernetes 1.36 or later (a MutatingAdmissionPolicy is GA there), so the node image is 1.37 and
       # the kind CLI is the release that publishes it (core-provider's own integration workflow records why).
