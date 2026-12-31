@@ -71,9 +71,13 @@ definition. It decides only what can be created in this namespace.
 
 ## The sandbox
 
-`sandbox-values.yaml` (in the chart) names the one required value, a neutral namespace `team-env-sandbox`, so the
-blueprint sandbox can install it. Everything the install made, the namespace included, is removed when the composition
-is deleted; the install test checks this for the sandbox values as it does for every fixture.
+The blueprint sandbox does not install this chart. It accepts only objects inside its own test namespace and no
+NetworkPolicy, and this chart creates a Namespace and its NetworkPolicies. A version of this chart therefore gets no passed
+sandbox test, and a platform that asks for one before an approval cannot approve it.
+
+The chart is tested by its own install test (`hack/install-test.sh`), which creates, checks and deletes an environment.
+`sandbox-values.yaml` (in the chart) names the one required value, a neutral namespace `team-env-sandbox`, for a render or
+an install test without further input.
 
 ## What it does not do
 
