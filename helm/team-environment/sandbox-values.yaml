@@ -1,7 +1,6 @@
-# The values the blueprint sandbox installs with, on top of values.yaml (the sandbox validates the merge against
-# values.schema.json before it installs anything). Not defaults: nothing outside the sandbox reads this file.
+# One neutral set of values for a render or an install test without further input (hack/install-test.sh installs it, checks
+# it and deletes it again). The blueprint sandbox reads this file too, but does not install this chart: it accepts no
+# Namespace and no NetworkPolicy. Not defaults.
 #
-# `namespace` is required and has no default, so the sandbox needs a stand-in. It is a neutral example name for the
-# environment the sandbox creates and deletes again with the install: the Namespace is a child of the composition,
-# and deleting the composition deletes it with everything in it (hack/install-test.sh proves it for this file too).
+# `namespace` is required and has no default, so it needs a stand-in, a neutral example name.
 namespace: team-env-sandbox
